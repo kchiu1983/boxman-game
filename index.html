@@ -29,13 +29,13 @@
   #muteBtn{margin-left:auto;background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.4);
     border-radius:10px;min-width:44px;height:36px;font-size:17px;cursor:pointer}
   #stage{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100dvh - 190px);margin:0 auto;
-    border-radius:18px;overflow:hidden;box-shadow:0 18px 50px rgba(60,0,0,.45);border:4px solid #231815;background:#e60012}
+    border-radius:18px;overflow:hidden;box-shadow:0 18px 50px rgba(60,0,0,.45);border:4px solid #231815;background:#5ec4ff}
   @media (min-width:821px){ #stage{max-height:calc(100dvh - 120px)} }
   canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
     text-align:center;padding:16px;z-index:5}
   .hidden{display:none!important}
-  #startScreen{background:linear-gradient(180deg,rgba(230,0,18,.08),rgba(150,0,10,.28))}
+  #startScreen{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(16,84,150,.20))}
   .badge{position:absolute;top:12px;right:12px;background:var(--gold);color:#5c3a00;font-weight:900;font-size:13px;
     padding:5px 12px;border-radius:99px;border:3px solid #231815;transform:rotate(3deg);z-index:2}
   #startScreen h1{font-size:clamp(38px,8.5vw,84px);font-weight:900;letter-spacing:.02em;color:#fff;line-height:1.05;
@@ -53,7 +53,7 @@
   @keyframes pulse{from{filter:brightness(1)}to{filter:brightness(1.18)}}
   .hint{color:#fff;font-weight:700;font-size:clamp(13px,2.4vw,16px);margin-top:14px;text-shadow:0 2px 0 rgba(0,0,0,.4);line-height:1.7}
   .hint kbd{background:#fff;color:var(--ink);border-radius:6px;padding:1px 8px;font-family:inherit;box-shadow:0 3px 0 #b9c4d6}
-  #winScreen{background:rgba(190,0,12,.30)}
+  #winScreen{background:rgba(8,52,104,.38)}
   #winStats,#againBtn{opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .7s ease,transform .7s ease}
   #winScreen.revealed #winStats,#winScreen.revealed #againBtn{opacity:1;transform:none;pointer-events:auto}
   #winScreen img{height:min(30%,180px);filter:drop-shadow(0 10px 14px rgba(0,0,0,.4))}
@@ -461,15 +461,72 @@ function star(x,y,r,c){ctx.save();ctx.translate(x,y);ctx.fillStyle=c;ctx.beginPa
   for(var i=0;i<8;i++){var a=i*Math.PI/4,rr=i%2?r*.38:r;
     var px=Math.cos(a)*rr,py=Math.sin(a)*rr;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}
   ctx.closePath();ctx.fill();ctx.restore();}
+function cloud(x,y,s){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  ctx.beginPath();
+  ctx.moveTo(-58,20);
+  ctx.quadraticCurveTo(-64,-8,-36,-10);
+  ctx.quadraticCurveTo(-32,-36,-2,-34);
+  ctx.quadraticCurveTo(14,-50,36,-32);
+  ctx.quadraticCurveTo(62,-30,58,0);
+  ctx.quadraticCurveTo(72,20,44,20);
+  ctx.closePath();
+  ctx.fillStyle='#ffffff';ctx.fill();
+  ctx.lineWidth=4.5;ctx.strokeStyle='#231815';ctx.stroke();
+  ctx.restore();
+}
+function bird(x,y,s){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  ctx.beginPath();
+  ctx.arc(-9,0,9,Math.PI*1.15,Math.PI*1.95);
+  ctx.arc(9,0,9,Math.PI*1.05,Math.PI*1.85);
+  ctx.lineWidth=3.5;ctx.strokeStyle='#231815';ctx.lineCap='round';ctx.stroke();
+  ctx.restore();
+}
 function drawSky(){
+  /* 晴空：藍天漸層 + 太陽 + 白雲 + 小鳥，粗黑描邊扁平卡通風 */
   var g=ctx.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'#f40009');g.addColorStop(.62,'#e60012');g.addColorStop(1,'#c4000f');
+  g.addColorStop(0,'#1f9bf0');g.addColorStop(.45,'#5ec4ff');
+  g.addColorStop(.78,'#a8e2ff');g.addColorStop(1,'#e3f6ff');
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  for(var i=0;i<26;i++){
-    var sx=((i*173-camX*0.08)%(W+80)+(W+80))%(W+80)-40;
-    var sy=28+((i*67)%190);
-    star(sx,sy,i%3?8:13,'#ffd400');
-  }
+  /* 太陽（右上角，幾乎固定、只隨鏡頭微移） */
+  var sunX=W-118-(camX*0.015%36),sunY=94;
+  ctx.save();ctx.translate(sunX,sunY);
+  ctx.strokeStyle='#231815';ctx.lineWidth=6;ctx.lineCap='round';
+  for(var ri=0;ri<8;ri++){var ra=ri*Math.PI/4+0.39;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(ra)*52,Math.sin(ra)*52);
+    ctx.lineTo(Math.cos(ra)*68,Math.sin(ra)*68);
+    ctx.stroke();}
+  ctx.beginPath();ctx.arc(0,0,44,0,6.29);
+  ctx.fillStyle='#ffd400';ctx.fill();ctx.lineWidth=5;ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,33,0,6.29);
+  ctx.fillStyle='#ffe873';ctx.fill();
+  ctx.beginPath();ctx.arc(-12,-6,4,0,6.29);ctx.arc(12,-6,4,0,6.29);
+  ctx.fillStyle='#231815';ctx.fill();
+  ctx.beginPath();ctx.arc(0,4,13,0.15*Math.PI,0.85*Math.PI);
+  ctx.lineWidth=4;ctx.strokeStyle='#231815';ctx.stroke();
+  ctx.restore();
+  /* 遠層白雲（慢視差） */
+  var coff=camX*0.12;
+  for(var ci=-1;ci<5;ci++){var cidx=Math.floor(coff/360)+ci;
+    var cx=ci*360-(coff%360)+90;
+    var cy=64+(((cidx*53)%70)+70)%70;
+    var cs=0.72+((((cidx*29)%40)+40)%40)/100;
+    cloud(cx,cy,cs);}
+  /* 近層白雲（快一點的視差） */
+  var coff2=camX*0.24;
+  for(var cj=-1;cj<4;cj++){var cjdx=Math.floor(coff2/520)+cj;
+    var cx2=cj*520-(coff2%520)+210;
+    var cy2=48+(((cjdx*71)%56)+56)%56;
+    var cs2=1.05+((((cjdx*37)%35)+35)%35)/100;
+    cloud(cx2,cy2,cs2);}
+  /* 小鳥 */
+  var boff=camX*0.18;
+  for(var bi=-1;bi<4;bi++){var bidx=Math.floor(boff/430)+bi;
+    var bx3=bi*430-(boff%430)+300;
+    var by3=70+(((bidx*47)%80)+80)%80+Math.sin(performance.now()/420+bidx*2)*4;
+    bird(bx3,by3,0.9);bird(bx3+44,by3+20,0.65);}
   var off=camX*0.32,base=GROUND_Y;
   var farCols=['#ff8a75','#ffb199','#ff6b5e','#ffc4a3'];
   for(var b=-1;b<9;b++){var idx=Math.floor(off/180)+b,bx=b*180-(off%180);
